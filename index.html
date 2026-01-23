@@ -9,7 +9,6 @@
             font-family: Arial;
             text-align: center;
             margin: 0;
-            padding: 0;
         }
         header {
             background: #111;
@@ -36,76 +35,72 @@
             cursor: pointer;
             border-radius: 5px;
         }
-        button:hover {
-            background: #ff7070;
-        }
     </style>
 </head>
 <body>
 
 <header>My Gaming Website 🎮</header>
-
 <div id="score">Score: 0</div>
-
 <canvas id="gameCanvas" width="400" height="600"></canvas>
 <button onclick="startGame()">Start Game</button>
 
 <script>
-    let canvas = document.getElementById("gameCanvas");
-    let ctx = canvas.getContext("2d");
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+const scoreEl = document.getElementById("score");
 
-    let ballX = Math.random() * 380;
-    let ballY = -30;
-    let score = 0;
-    let speed = 3;
-    let gameRunning = false;
+const R = 25;
+let ballX, ballY, score, speed, running;
 
-    function startGame() {
-        score = 0;
-        speed = 3;
-        ballY = -30;
-        gameRunning = true;
-        gameLoop();
+function resetBall() {
+    ballX = R + Math.random() * (canvas.width - R * 2);
+    ballY = -R;
+}
+
+function startGame() {
+    score = 0;
+    speed = 3;
+    running = true;
+    scoreEl.textContent = "Score: 0";
+    resetBall();
+    requestAnimationFrame(loop);
+}
+
+canvas.addEventListener("pointerdown", e => {
+    if (!running) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    if (Math.hypot(x - ballX, y - ballY) <= R) {
+        score++;
+        speed += 0.3;
+        scoreEl.textContent = `Score: ${score}`;
+        resetBall();
+    }
+});
+
+function loop() {
+    if (!running) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "red";
+    ctx.beginPath();
+    ctx.arc(ballX, ballY, R, 0, Math.PI * 2);
+    ctx.fill();
+
+    ballY += speed;
+
+    if (ballY - R > canvas.height) {
+        alert(`Game Over! Final Score: ${score}`);
+        running = false;
+        return;
     }
 
-    canvas.addEventListener("touchstart", function(event) {
-        if (!gameRunning) return;
-
-        let rect = canvas.getBoundingClientRect();
-        let x = event.clientX - rect.left;
-        let y = event.clientY - rect.top;
-
-        let dist = Math.sqrt((x - ballX)**2 + (y - ballY)**2);
-
-        if (dist < 25) {
-            score++;
-            document.getElementById("score").innerHTML = "Score: " + score;
-            ballY = -30;
-            ballX = Math.random() * 380;
-            speed += 0.3;
-        }
-    });
-
-    function gameLoop() {
-        if (!gameRunning) return;
-
-        ctx.clearRect(0, 0, 400, 600);
-
-        ctx.fillStyle = "red";
-        ctx.beginPath();
-        ctx.arc(ballX, ballY, 25, 0, Math.PI * 2);
-        ctx.fill();
-
-        ballY += speed;
-
-        if (ballY > 630) {
-            alert("Game Over! Final Score: " + score);
-            gameRunning = false;
-            return;
-        }
-
-        requestAnimationFrame(gameLoop);
-    }
+    requestAnimationFrame(loop);
+}
 </script>
 
 </body>
