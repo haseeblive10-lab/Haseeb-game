@@ -68,7 +68,7 @@
         gameLoop();
     }
 
-    canvas.addEventListener("click", function(event) {
+    canvas.addEventListener("touchstart", function(event) {
         if (!gameRunning) return;
 
         let rect = canvas.getBoundingClientRect();
